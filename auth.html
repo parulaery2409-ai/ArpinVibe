@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Membership & Login | Arpin Vibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body style="background: linear-gradient(135deg, #251B4B 0%, #3B2A70 100%);">
+
+  <!-- Header -->
+  <header class="site-header" style="background: #FFFFFF;">
+    <div class="header-top-row">
+      <a href="index.html" class="brand-logo-mascot">
+        <div class="mascot-icon"><i class="fa-solid fa-ghost"></i></div>
+        <span>ARPIN <span style="color: var(--accent-color);">VIBE.</span></span>
+      </a>
+    </div>
+  </header>
+
+  <main style="min-height: 75vh; display: flex; align-items: center; justify-content: center; padding: 40px 20px;">
+    <div style="width: 100%; max-width: 420px; background: #FFFFFF; border-radius: var(--radius-lg); padding: 36px; box-shadow: var(--shadow-lg);">
+      <div style="display: flex; border-bottom: 2px solid var(--border-color); margin-bottom: 24px;">
+        <div id="tab-login" class="auth-tab active" style="flex: 1; text-align: center; padding: 10px; font-weight: 900; cursor: pointer; text-transform: uppercase; color: var(--primary-color);">SIGN IN</div>
+        <div id="tab-register" class="auth-tab" style="flex: 1; text-align: center; padding: 10px; font-weight: 900; color: var(--text-muted); cursor: pointer; text-transform: uppercase;">JOIN CLUB</div>
+      </div>
+
+      <div id="admin-login-hint" class="admin-login-hint" hidden>
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Authorized administrators only. Sign in with your workspace credentials.</span>
+      </div>
+
+      <form id="form-login">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px;">Email Address</label>
+          <input type="email" class="form-input" required placeholder="member@arpinvibe.com" style="padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 100%;">
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px;">Password</label>
+          <input type="password" class="form-input" required placeholder="••••••••" style="padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 100%;">
+        </div>
+        <button type="submit" class="btn btn-yellow btn-block" style="padding: 14px; margin-top: 10px;">SIGN IN TO ACCOUNT</button>
+      </form>
+
+      <form id="form-register" style="display: none;">
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px;">Full Name</label>
+          <input type="text" class="form-input" required placeholder="Creative Member" style="padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 100%;">
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px;">Email Address</label>
+          <input type="email" class="form-input" required placeholder="member@arpinvibe.com" style="padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 100%;">
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 4px;">Password</label>
+          <input type="password" class="form-input" required placeholder="At least 8 characters" style="padding: 10px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); width: 100%;">
+        </div>
+        <button type="submit" class="btn btn-yellow btn-block" style="padding: 14px; margin-top: 10px;">CREATE MEMBERSHIP</button>
+      </form>
+
+      <a href="auth.html?mode=admin" class="auth-admin-link"><i class="fa-solid fa-lock"></i> Admin workspace login</a>
+    </div>
+  </main>
+
+  <!-- Classic Multi-Column Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; 2026 Arpin Vibe Studio Inc. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fixed Bottom Navigation -->
+  <div class="fixed-bottom-nav">
+    <a href="index.html" class="bottom-nav-item"><i class="fa-solid fa-ghost"></i><span>Home</span></a>
+    <a href="wishlist.html" class="bottom-nav-item"><i class="fa-regular fa-heart"></i><span>WishList</span></a>
+    <a href="shop.html?dept=MEN" class="bottom-nav-item"><i class="fa-solid fa-border-all"></i><span>Categories</span></a>
+    <a href="auth.html" class="bottom-nav-item active"><i class="fa-solid fa-crown"></i><span>Membership</span></a>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

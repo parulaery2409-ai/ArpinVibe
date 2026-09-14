@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance Analysis | Arpin Vibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body" id="performance-page">
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <a href="index.html" class="admin-brand"><span class="mascot-icon"><i class="fa-solid fa-ghost"></i></span><span>ARPIN <em>ADMIN.</em></span></a>
+      <div class="admin-profile"><span class="admin-avatar">AV</span><span><strong>Arpin Admin</strong><small>Store operator</small></span></div>
+      <nav class="admin-nav" aria-label="Admin navigation">
+        <a href="admin.html"><i class="fa-solid fa-chart-line"></i> Overview</a>
+        <a href="admin.html#catalog"><i class="fa-solid fa-boxes-stacked"></i> Catalog</a>
+        <a href="admin.html#orders"><i class="fa-solid fa-bag-shopping"></i> Orders</a>
+        <a href="performance.html" class="active"><i class="fa-solid fa-gauge-high"></i> Performance analysis</a>
+      </nav>
+      <div class="admin-sidebar-bottom"><a href="index.html"><i class="fa-solid fa-arrow-left"></i> Customer view</a><button id="admin-sign-out"><i class="fa-solid fa-arrow-right-from-bracket"></i> Sign out</button></div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-page-header"><div><span class="eyebrow">Business intelligence</span><h1>Performance analysis</h1><p>A focused read on the signals behind your storefront.</p></div><a href="admin.html" class="btn btn-outline-purple"><i class="fa-solid fa-arrow-left"></i> Back to overview</a></header>
+      <section class="admin-kpi-grid performance-kpis">
+        <article class="admin-kpi"><span>Gross revenue</span><strong id="performance-revenue">₹2,48,900</strong><small class="trend-up"><i class="fa-solid fa-arrow-trend-up"></i> Healthy growth</small></article>
+        <article class="admin-kpi"><span>Average order value</span><strong id="performance-aov">₹1,481</strong><small><i class="fa-solid fa-receipt"></i> Per completed order</small></article>
+        <article class="admin-kpi"><span>Catalog breadth</span><strong id="performance-products">0</strong><small><i class="fa-solid fa-layer-group"></i> Active products</small></article>
+        <article class="admin-kpi"><span>Units in stock</span><strong id="performance-stock">0</strong><small class="trend-up"><i class="fa-solid fa-warehouse"></i> Ready to ship</small></article>
+      </section>
+      <section class="performance-grid">
+        <article class="admin-panel performance-chart-panel"><div class="admin-panel-heading"><div><span class="eyebrow">Revenue pulse</span><h2>Weekly sales rhythm</h2></div><span class="chart-period">Last 7 days <i class="fa-solid fa-chevron-down"></i></span></div><div class="bar-chart" aria-label="Weekly sales chart"><div style="--bar: 54%"><span>Mon</span></div><div style="--bar: 70%"><span>Tue</span></div><div style="--bar: 44%"><span>Wed</span></div><div style="--bar: 82%"><span>Thu</span></div><div style="--bar: 63%"><span>Fri</span></div><div style="--bar: 94%"><span>Sat</span></div><div style="--bar: 76%"><span>Sun</span></div></div></article>
+        <article class="admin-panel"><div class="admin-panel-heading"><div><span class="eyebrow">Product signal</span><h2>Top performers</h2></div></div><ol class="performance-list" id="performance-products-list"></ol></article>
+      </section>
+      <section class="admin-panel insight-panel"><i class="fa-solid fa-wand-magic-sparkles"></i><div><span class="eyebrow">Operator insight</span><h2>Keep the winning mix visible.</h2><p>Your highest-rated products should anchor the homepage and paid campaigns. Replenish fast-moving sizes before the weekend peak.</p></div><a href="admin.html#catalog" class="btn btn-purple">Manage catalog</a></section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
