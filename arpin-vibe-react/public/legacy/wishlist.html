@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist | Arpin Vibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-top-row">
+      <div class="header-left-group">
+        <a href="index.html" class="brand-logo-mascot">
+          <div class="mascot-icon"><i class="fa-solid fa-ghost"></i></div>
+          <span>ARPIN <span style="color: var(--accent-color);">VIBE.</span></span>
+        </a>
+      </div>
+
+      <div class="header-right-group">
+        <a href="auth.html" class="header-text-link"><i class="fa-solid fa-crown" aria-hidden="true"></i> Membership</a>
+        <a href="auth.html?mode=admin" class="header-text-link admin-header-link"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Admin Workspace</a>
+        <a href="wishlist.html" class="icon-btn"><i class="fa-regular fa-heart"></i><span class="badge-count wishlist-badge-count">0</span></a>
+        <a href="cart.html" class="icon-btn"><i class="fa-solid fa-bag-shopping"></i><span class="badge-count cart-badge-count">0</span></a>
+      </div>
+    </div>
+
+    <!-- Pic 2 Department Tabs -->
+    <nav class="department-tabs">
+      <div class="container department-tabs-wrapper">
+        <a href="shop.html?dept=MEN" class="dept-tab">MEN</a>
+        <a href="shop.html?dept=WOMEN" class="dept-tab">WOMEN</a>
+        <a href="shop.html?dept=FOOTWEAR" class="dept-tab">FOOTWEAR</a>
+        <a href="shop.html?dept=SNEAKERS" class="dept-tab">SNEAKERS</a>
+        <a href="shop.html?dept=ELECTRONICS" class="dept-tab">ELECTRONICS</a>
+        <a href="shop.html?dept=GROCERY" class="dept-tab">GROCERY</a>
+        <a href="shop.html?dept=STATIONERY" class="dept-tab">STATIONERY</a>
+        <a href="shop.html?dept=HOME" class="dept-tab">HOME</a>
+        <a href="shop.html?dept=BEAUTY" class="dept-tab">BEAUTY</a>
+        <a href="shop.html?dept=TOYS" class="dept-tab">TOYS</a>
+        <a href="shop.html?dept=SPORTS" class="dept-tab">SPORTS</a>
+      </div>
+    </nav>
+  </header>
+
+  <section class="section-padding">
+    <div class="container">
+      <div style="margin-bottom: 24px;">
+        <h1 style="font-size: 26px; font-weight: 900; text-transform: uppercase; color: var(--primary-color);">MY WISHLIST</h1>
+      </div>
+
+      <div id="wishlist-grid-container" class="product-grid-3col">
+        <!-- Rendered via app.js -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Classic Multi-Column Footer with Social Handles -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand-logo-mascot" style="color: #FFFFFF;">
+            <div class="mascot-icon" style="background: var(--accent-color); color: var(--primary-color);"><i class="fa-solid fa-ghost"></i></div>
+            <span>ARPIN <span style="color: var(--accent-color);">VIBE.</span></span>
+          </a>
+          <p>Redefining luxury & streetwear online shopping with authentic creative products, seamless express checkout, and nationwide delivery.</p>
+
+          <div style="margin-top: 20px;">
+            <span style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--accent-color); display: block; margin-bottom: 10px;">Follow Us @arpinvibe_official</span>
+            <div style="display: flex; gap: 12px; font-size: 18px;">
+              <a href="https://instagram.com" target="_blank" style="color: #FFFFFF; background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="Instagram @arpinvibe_official"><i class="fa-brands fa-instagram"></i></a>
+              <a href="https://facebook.com" target="_blank" style="color: #FFFFFF; background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="Facebook @arpinvibe.official"><i class="fa-brands fa-facebook-f"></i></a>
+              <a href="https://youtube.com" target="_blank" style="color: #FFFFFF; background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="YouTube Arpin Vibe Studio"><i class="fa-brands fa-youtube"></i></a>
+              <a href="https://twitter.com" target="_blank" style="color: #FFFFFF; background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="X / Twitter @arpinvibe"><i class="fa-brands fa-x-twitter"></i></a>
+              <a href="https://whatsapp.com" target="_blank" style="color: #FFFFFF; background: rgba(255,255,255,0.1); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;" title="WhatsApp Support +91 98765 43210"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Departments</h4>
+          <div class="footer-links">
+            <a href="shop.html?dept=MEN">Men's Apparel</a>
+            <a href="shop.html?dept=WOMEN">Women's Apparel</a>
+            <a href="shop.html?dept=SNEAKERS">Sneakers & Kicks</a>
+            <a href="wishlist.html">My Wishlist</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Customer Care</h4>
+          <div class="footer-links">
+            <a href="#">Contact Us</a>
+            <a href="#">Shipping Policy</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Join The Club</h4>
+          <p style="font-size: 13px; color: #D6CCE8; margin-bottom: 14px;">Subscribe for secret drops and cashback codes.</p>
+          <div class="footer-newsletter-box">
+            <input type="email" placeholder="Enter your email address...">
+            <button class="btn btn-sm btn-yellow" onclick="showToast('Subscribed to newsletter!', 'success')">Join</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 Arpin Vibe Studio Inc. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Fixed Bottom Navigation -->
+  <div class="fixed-bottom-nav">
+    <a href="index.html" class="bottom-nav-item"><i class="fa-solid fa-ghost"></i><span>Home</span></a>
+    <a href="wishlist.html" class="bottom-nav-item active"><i class="fa-regular fa-heart"></i><span>WishList</span></a>
+    <a href="shop.html?dept=MEN" class="bottom-nav-item"><i class="fa-solid fa-border-all"></i><span>Categories</span></a>
+    <a href="auth.html" class="bottom-nav-item"><i class="fa-solid fa-crown"></i><span>Membership</span></a>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
