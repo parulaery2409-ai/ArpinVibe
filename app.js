@@ -798,6 +798,10 @@ function getCartTotals(promoCode = '') {
   return { subtotal, discount, shipping, total };
 }
 
+function isCodUnpaidOrder(order) {
+  return order.paymentStatus === 'COD - Unpaid';
+}
+
 function createProductCardHTML(p) {
   const isWishlisted = state.wishlist.includes(p.id);
   const discountPercent = Math.round((1 - p.price / p.originalPrice) * 100);
@@ -1193,42 +1197,274 @@ function initCartPage() {
 
 function initCheckoutPage() {
   const summaryBox = document.getElementById('checkout-summary');
-  if (!summaryBox) return;
+  const form = document.getElementById('checkout-form');
+  if (!summaryBox || !form) return;
 
-  const { subtotal, shipping, total } = getCartTotals();
+  const button = document.getElementById('checkout-pay-button');
+  const message = document.getElementById('checkout-payment-message');
+  const checkStatusButton = document.getElementById('checkout-check-status');
+  if (form.dataset.paymentInitialized) return;
+  form.dataset.paymentInitialized = 'true';
+  let paymentInProgress = false;
+  let activeOrder = null;
+  let razorpayScriptPromise = null;
 
-  summaryBox.innerHTML = `
-    <h3 style="font-size: 16px; font-weight: 900; text-transform: uppercase; margin-bottom: 16px;">Bag Items (${getCartItemCount()} items)</h3>
-    <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-      ${state.cart.map(i => `
-        <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px;">
-          <span>${i.title} (${i.size}) x${i.qty}</span>
-          <strong>${formatRupee(i.price * i.qty)}</strong>
-        </div>
-      `).join('')}
-    </div>
-    <div class="summary-row summary-total"><span>Total</span><span style="color: var(--primary-color);">${formatRupee(total)}</span></div>
-  `;
+  const getSelectedPaymentMethod = () =>
+    form.querySelector('input[name="payment-method"]:checked')?.value || 'all';
 
-  document.getElementById('checkout-form')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (state.cart.length === 0) return;
+  const setStatusCheckVisible = (visible) => {
+    checkStatusButton.hidden = !visible;
+    checkStatusButton.style.display = visible ? 'inline-flex' : 'none';
+  };
 
-    const newOrder = {
-      id: `ARP-${Math.floor(10000 + Math.random() * 90000)}`,
+  const renderSummary = (items, total) => {
+    summaryBox.innerHTML = `
+      <h3 style="font-size: 16px; font-weight: 900; text-transform: uppercase; margin-bottom: 16px;">Bag Items (${items.reduce((count, item) => count + item.qty, 0)} items)</h3>
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+        ${items.map(item => `
+          <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13px;">
+            <span>${item.title} (${item.size}) x${item.qty}</span>
+            <strong>${formatRupee(item.price * item.qty)}</strong>
+          </div>
+        `).join('')}
+      </div>
+      <div class="summary-row summary-total"><span>Total</span><span style="color: var(--primary-color);">${formatRupee(total)}</span></div>
+    `;
+  };
+
+  const setPaymentMessage = (text, type = 'info') => {
+    message.textContent = text;
+    message.style.color = type === 'error' ? 'var(--danger)' : type === 'success' ? 'var(--success)' : 'var(--text-muted)';
+  };
+
+  const setSubmitting = (submitting) => {
+    paymentInProgress = submitting;
+    button.disabled = submitting || state.cart.length === 0;
+    button.textContent = submitting
+      ? 'PROCESSING...'
+      : getSelectedPaymentMethod() === 'cod' ? 'PLACE COD ORDER' : 'PAY SECURELY NOW';
+  };
+
+  const loadRazorpay = () => {
+    if (window.Razorpay) return Promise.resolve();
+    if (razorpayScriptPromise) return razorpayScriptPromise;
+    razorpayScriptPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.onload = resolve;
+      script.onerror = () => {
+        razorpayScriptPromise = null;
+        reject(new Error('Razorpay Checkout could not be loaded. Check your internet connection and try again.'));
+      };
+      document.head.appendChild(script);
+    });
+    return razorpayScriptPromise;
+  };
+
+  const finishPaidOrder = (payment) => {
+    if (!activeOrder || payment.status !== 'paid') {
+      setPaymentMessage('Payment is still pending confirmation. Your order has not been confirmed yet.');
+      setSubmitting(false);
+      return;
+    }
+
+    state.orders.unshift({
+      id: activeOrder.publicOrderId,
       date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-      total: total,
-      status: "Processing",
-      items: state.cart.map(i => ({ title: i.title, qty: i.qty, price: i.price, size: i.size, image: i.image }))
-    };
-
-    state.orders.unshift(newOrder);
+      total: payment.total,
+      status: 'Processing',
+      paymentStatus: 'Paid',
+      paymentMethod: 'Razorpay',
+      items: payment.items
+    });
     state.saveOrders();
     state.cart = [];
     state.saveCart();
+    setPaymentMessage('Payment verified. Redirecting to your orders...', 'success');
+    showToast('Payment successful! Redirecting to orders...', 'success');
+    window.setTimeout(() => { window.location.href = 'orders.html'; }, 1000);
+  };
 
-    showToast("Order placed successfully! Redirecting to orders...", "success");
-    setTimeout(() => window.location.href = 'orders.html', 1500);
+  renderSummary(state.cart, getCartTotals().total);
+  form.querySelectorAll('input[name="payment-method"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      setPaymentMessage(input.value === 'cod'
+        ? 'Cash on Delivery is unpaid until delivery and is saved only in this browser.'
+        : 'Online payments are processed by Razorpay using methods enabled on your account.');
+      setSubmitting(false);
+    });
+  });
+  setSubmitting(false);
+  if (state.cart.length === 0) {
+    setPaymentMessage('Your bag is empty. Add products before checking out.');
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (paymentInProgress || state.cart.length === 0) return;
+    if (getSelectedPaymentMethod() === 'cod') {
+      setSubmitting(true);
+      const { total } = getCartTotals();
+      state.orders.unshift({
+        id: `ARP-COD-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+        total,
+        status: 'Processing',
+        paymentStatus: 'COD - Unpaid',
+        paymentMethod: 'Cash on Delivery',
+        items: state.cart.map(item => ({
+          title: item.title,
+          qty: item.qty,
+          price: item.price,
+          size: item.size,
+          image: item.image
+        }))
+      });
+      state.saveOrders();
+      state.cart = [];
+      state.saveCart();
+      setPaymentMessage('COD order saved in this browser. Payment is due on delivery.', 'success');
+      showToast('COD order saved. Payment is due on delivery.', 'success');
+      window.setTimeout(() => { window.location.href = 'orders.html'; }, 1000);
+      return;
+    }
+
+    setSubmitting(true);
+    setPaymentMessage('Preparing your secure payment...');
+
+    try {
+      const fields = form.querySelectorAll('.form-input');
+      let order = activeOrder;
+      if (!order) {
+        const response = await fetch('/api/payments/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: state.cart.map(item => ({ id: item.id, qty: item.qty, size: item.size })),
+            shipping: {
+              name: fields[0].value,
+              phone: fields[1].value,
+              street: fields[2].value,
+              city: fields[3].value,
+              state: fields[4].value,
+              pincode: fields[5].value
+            }
+          })
+        });
+        order = await response.json();
+        if (!response.ok) throw new Error(order.error || 'Unable to start payment. Please try again.');
+        activeOrder = order;
+      }
+      renderSummary(order.items, order.total);
+      await loadRazorpay();
+      setStatusCheckVisible(false);
+
+      const selectedMethod = getSelectedPaymentMethod();
+      const methodLabels = {
+        upi: 'UPI',
+        card: 'Cards',
+        netbanking: 'Net Banking',
+        wallet: 'Wallets'
+      };
+      const checkoutMethodConfig = selectedMethod === 'all' ? undefined : {
+        display: {
+          blocks: {
+            selected_method: {
+              name: `Pay via ${methodLabels[selectedMethod]}`,
+              instruments: [{ method: selectedMethod }]
+            }
+          },
+          sequence: ['block.selected_method'],
+          preferences: { show_default_blocks: false }
+        }
+      };
+      let paymentFailureMessage = null;
+      const checkout = new window.Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'Arpin Vibe',
+        description: 'Order payment',
+        order_id: order.orderId,
+        prefill: { name: fields[0].value.trim(), contact: fields[1].value.trim() },
+        theme: { color: '#24133f' },
+        ...(checkoutMethodConfig ? { config: checkoutMethodConfig } : {}),
+        modal: {
+          ondismiss: () => {
+            setPaymentMessage(
+              paymentFailureMessage || 'Payment cancelled. Your bag is unchanged and no order has been confirmed.',
+              paymentFailureMessage ? 'error' : 'info'
+            );
+            setStatusCheckVisible(true);
+            setSubmitting(false);
+          }
+        },
+        handler: async (result) => {
+          setPaymentMessage('Verifying your payment securely...');
+          try {
+            const verificationResponse = await fetch('/api/payments/verify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                orderId: result.razorpay_order_id,
+                paymentId: result.razorpay_payment_id,
+                signature: result.razorpay_signature,
+                checkoutToken: order.checkoutToken
+              })
+            });
+            const verification = await verificationResponse.json();
+            if (verification.status === 'paid') {
+              finishPaidOrder(verification);
+            } else if (verification.status === 'pending') {
+              setPaymentMessage('Payment is pending confirmation. Your order has not been confirmed yet.');
+              setStatusCheckVisible(true);
+              setSubmitting(false);
+            } else {
+              throw new Error(verification.error || 'Payment could not be verified.');
+            }
+          } catch (error) {
+            setPaymentMessage(error.message || 'Payment verification failed. Your bag has not been cleared.', 'error');
+            showToast('Payment verification failed. Please contact support before retrying.', 'error');
+            setStatusCheckVisible(true);
+            setSubmitting(false);
+          }
+        }
+      });
+
+      checkout.on('payment.failed', (failure) => {
+        const reason = failure.error?.description || 'Payment was not completed.';
+        paymentFailureMessage = `${reason} Your bag is unchanged.`;
+        setPaymentMessage(paymentFailureMessage, 'error');
+      });
+      checkout.open();
+    } catch (error) {
+      setPaymentMessage(error.message || 'Unable to start payment. Please try again.', 'error');
+      setSubmitting(false);
+    }
+  });
+
+  checkStatusButton.addEventListener('click', async () => {
+    if (!activeOrder) return;
+    checkStatusButton.disabled = true;
+    setPaymentMessage('Checking payment status with Razorpay...');
+    try {
+      const response = await fetch(`/api/payments/orders/${encodeURIComponent(activeOrder.orderId)}/status`, {
+        headers: { 'X-Checkout-Token': activeOrder.checkoutToken }
+      });
+      const status = await response.json();
+      if (!response.ok) throw new Error(status.error || 'Unable to retrieve payment status.');
+      if (status.status === 'paid') {
+        finishPaidOrder(status);
+      } else {
+        setPaymentMessage(status.status === 'failed'
+          ? 'Razorpay reports that payment failed. Your bag is unchanged.'
+          : 'Razorpay has not confirmed payment yet. You can check again shortly.');
+      }
+    } catch (error) {
+      setPaymentMessage(error.message || 'Unable to retrieve payment status. Please try again.', 'error');
+    } finally {
+      checkStatusButton.disabled = false;
+    }
   });
 }
 
@@ -1259,7 +1495,7 @@ function initOrdersPage() {
     <div style="background: #FFFFFF; border-radius: var(--radius-md); border: 1px solid var(--border-color); padding: 20px; margin-bottom: 20px;">
       <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 14px;">
         <div><strong>Order #${o.id}</strong> <span style="font-size: 12px; color: var(--text-muted);">(${o.date})</span></div>
-        <span style="background: #ECFDF5; color: #059669; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 99px;">🟢 ${o.status}</span>
+        <span style="background: ${isCodUnpaidOrder(o) ? '#FEF3C7' : '#ECFDF5'}; color: ${isCodUnpaidOrder(o) ? '#92400E' : '#059669'}; font-size: 11px; font-weight: 900; padding: 4px 10px; border-radius: 99px;">${isCodUnpaidOrder(o) ? '🕒 COD - Unpaid' : `🟢 ${o.status}`}</span>
       </div>
       <div style="display: flex; flex-direction: column; gap: 10px;">
         ${o.items.map(i => `
@@ -1274,7 +1510,7 @@ function initOrdersPage() {
       </div>
       <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
         <span style="font-size: 16px; font-weight: 900; color: var(--primary-color);">Total: ${formatRupee(o.total)}</span>
-        <button class="btn btn-sm btn-outline-purple" onclick="showToast('Package tracking: Out for delivery via BlueDart', 'info')">Track Package</button>
+        ${isCodUnpaidOrder(o) ? '<span style="font-size: 12px; color: var(--text-muted);">Local-only record; not dispatched.</span>' : '<button class="btn btn-sm btn-outline-purple" onclick="showToast(\'Package tracking: Out for delivery via BlueDart\', \'info\')">Track Package</button>'}
       </div>
     </div>
   `).join('');
@@ -1300,7 +1536,8 @@ function initAdminPage() {
   });
 
   const render = () => {
-    const revenue = state.orders.reduce((sum, order) => sum + Number(order.total || 0), 0) + 248900;
+    const paidOrders = state.orders.filter(order => !isCodUnpaidOrder(order));
+    const revenue = paidOrders.reduce((sum, order) => sum + Number(order.total || 0), 0) + 248900;
     if (kpiSales) kpiSales.textContent = formatRupee(revenue);
     if (kpiOrders) kpiOrders.textContent = state.orders.length + 168;
     if (kpiProducts) kpiProducts.textContent = state.products.length;
@@ -1309,7 +1546,7 @@ function initAdminPage() {
       ordersTable.innerHTML = state.orders.slice(0, 8).map(o => `
         <tr>
           <td>${o.id}</td><td>Creative Member</td><td>${o.date}</td>
-          <td class="admin-money">${formatRupee(o.total)}</td><td><span class="admin-status paid">Paid</span></td>
+          <td class="admin-money">${formatRupee(o.total)}</td><td><span class="admin-status ${isCodUnpaidOrder(o) ? 'cod-unpaid' : 'paid'}" style="${isCodUnpaidOrder(o) ? 'background: #FEF3C7; color: #92400E;' : ''}">${isCodUnpaidOrder(o) ? 'COD - Unpaid' : 'Paid'}</span></td>
           <td><select class="admin-status-select" data-order-id="${o.id}"><option ${o.status === 'Processing' ? 'selected' : ''}>Processing</option><option ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option><option ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option></select></td>
         </tr>`).join('') || '<tr><td colspan="6" class="admin-empty">No orders yet. New checkout orders will appear here.</td></tr>';
     }
@@ -1352,10 +1589,11 @@ function initAdminPage() {
 
 function initPerformancePage() {
   if (!document.getElementById('performance-page') || !requireAdmin()) return;
-  const revenue = state.orders.reduce((sum, order) => sum + Number(order.total || 0), 0) + 248900;
+  const paidOrders = state.orders.filter(order => !isCodUnpaidOrder(order));
+  const revenue = paidOrders.reduce((sum, order) => sum + Number(order.total || 0), 0) + 248900;
   const setText = (id, value) => { const element = document.getElementById(id); if (element) element.textContent = value; };
   setText('performance-revenue', formatRupee(revenue));
-  setText('performance-aov', formatRupee(Math.round(revenue / Math.max(state.orders.length + 168, 1))));
+  setText('performance-aov', formatRupee(Math.round(revenue / Math.max(paidOrders.length + 168, 1))));
   setText('performance-products', state.products.length);
   setText('performance-stock', state.products.reduce((sum, product) => sum + Number(product.stock || 0), 0));
   const topProducts = [...state.products].sort((a, b) => (b.rating * b.reviewsCount) - (a.rating * a.reviewsCount)).slice(0, 5);

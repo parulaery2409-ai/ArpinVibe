@@ -64,19 +64,13 @@
             </div>
 
             <h3 style="font-size: 18px; font-weight: 900; text-transform: uppercase; margin-bottom: 16px; color: var(--primary-color);">Payment Option</h3>
-            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
-              <label class="checkbox-label" style="background: #F4EFF8; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-                <input type="radio" name="payment" value="upi" checked> 
-                <span style="font-weight: 800;">UPI (GPay / PhonePe / Paytm)</span>
-              </label>
+            <p style="background: #F4EFF8; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); margin-bottom: 24px; font-weight: 600;">
+              Pay securely with UPI, cards, net banking, or wallets using Razorpay Checkout.
+            </p>
 
-              <label class="checkbox-label" style="background: #F4EFF8; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color);">
-                <input type="radio" name="payment" value="cod"> 
-                <span style="font-weight: 800;">Cash On Delivery (Test Mode)</span>
-              </label>
-            </div>
-
-            <button type="submit" class="btn btn-yellow btn-block" style="padding: 14px;">PLACE ORDER NOW</button>
+            <p id="checkout-payment-message" role="status" aria-live="polite" style="margin-bottom: 12px; font-weight: 600;"></p>
+            <button id="checkout-check-status" type="button" class="btn btn-outline-purple btn-block" style="display: none; margin-bottom: 12px;" hidden>CHECK PAYMENT STATUS</button>
+            <button id="checkout-pay-button" type="submit" class="btn btn-yellow btn-block" style="padding: 14px;">PAY SECURELY NOW</button>
           </form>
         </div>
 
